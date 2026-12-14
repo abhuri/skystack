@@ -117,12 +117,15 @@ const Art=(()=>{
  c.save();c.translate(x,y);c.rotate(angle);c.scale(w/266,w/266);
  c.drawImage(tile(theme,n),-156,-40,312,180);c.restore();
  }
- function sling(c,x,y,w){
+ function sling(c,x,y,w,angle=0,tilt=0){
  c.save();c.translate(x,y);c.scale(w/266,w/266);
  c.lineJoin='round';c.lineCap='round';
  function line(col,b,...p){c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.strokeStyle=col;c.lineWidth=b;c.stroke()}
+ c.rotate(tilt);
+ // The hoist cables converge toward the suspension point above the viewport.
+ const anchor=-1866*Math.tan(angle-tilt);
  for(let i of [-1,1]){
- line(ink,8,8*i,-2000,8*i,-132);line('#96aed1',2,8*i-1,-2000,8*i-1,-134);
+ line(ink,8,anchor+8*i,-2000,8*i,-132);line('#96aed1',2,anchor+8*i-1,-2000,8*i-1,-134);
  line(ink,6,i*98,-9,0,-92);line('#9cabc3',2,i*98,-10,0,-93);
  line(ink,8,i*98,-16,i*98,-5);
  }

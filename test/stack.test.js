@@ -22,13 +22,36 @@ test('a long run survives both hazards and waiting, then ends only after a bad d
  }
  assert.ok(weather.has('wind'));
  for(const w of ['wind','quake']){s.weather=w;s.weatherTime=4.5;advance(s,340);assert.equal(s.weather,'');assert.equal(s.phase,'aim')}
- s.angle=Math.PI/2;s.drop();advance(s,26);assert.equal(s.phase,'crash');advance(s,110);assert.equal(s.phase,'end');assert.equal(s.score,500);
+ s.angle=.72;s.angular=0;s.radial=0;s.drop();advance(s,32);assert.equal(s.phase,'crash');advance(s,110);assert.equal(s.phase,'end');assert.equal(s.score,500);
 });
-test('overhangs, perfect snap and a locked release point',()=>{
+test('the release retains lateral speed and lands relative to the moving roof',()=>{
  const s=new Stack();
- s.angle=.07;s.drop();advance(s,30);assert.equal(s.top,0);
- s.angle=.72;s.drop();let x=s.x;advance(s,30);
- assert.equal(s.top,x);assert.equal(s.score,2);
+ s.angle=0;s.angular=.9;s.stretch=0;s.radial=0;s.drop();
+ assert.ok(s.carry>0);
+ while(s.phase==='drop')s.step();
+ assert.equal(s.score,1);
+ assert.ok(s.perfect);assert.equal(s.top,0);
+ s.angle=.3;s.angular=.35;s.drop();
+ const expected=s.release+s.carry;
+ while(s.phase==='drop')s.step();
+ assert.equal(s.score,2);assert.ok(Math.abs(s.target-expected)<1e-8);
+});
+test('elastic pendulum rebounds, accelerates near the bottom and rises on the other side',()=>{
+ const s=new Stack();
+ const start=s.bob;advance(s,12);const peak=s.stretch;
+ advance(s,12);assert.ok(peak>.04&&s.stretch<0);
+ advance(s,28);assert.ok(s.bob>start+.2);assert.ok(s.angular>.95);
+ advance(s,51);assert.ok(s.bob<-.16);assert.ok(Math.abs(s.angular)<.14);
+});
+test('off-centre loads accumulate lean and sway, accurate drops restore stability',()=>{
+ const s=new Stack(),stable=new Stack();
+ for(let i=0;i<5;i++){s.settle(.45);stable.settle(0)}
+ assert.ok(s.lean>.8&&s.instability>.9);
+ assert.ok(s.span>stable.span*4);
+ advance(s,100);assert.ok(Math.abs(s.offset(3))<Math.abs(s.offset(0)));
+ for(let i=0;i<8;i++)s.settle(.05);
+ assert.ok(s.lean<.02&&s.instability<.02);
+ assert.equal(s.top,2.25);
 });
 test('all eight dictionaries cover every control and city',()=>{
  const fs=require('node:fs'),vm=require('node:vm');

@@ -12,19 +12,32 @@
 - กด Esc หรือปุ่มพักเพื่อหยุดเกมชั่วคราว
 - รอให้ลมหรือแผ่นดินไหวผ่านไปได้โดยไม่เสียคะแนน เกมจบเมื่อวางเลยขอบมากเกินไป
 
-นับคะแนนจากจำนวนชั้นที่วางสำเร็จ ไม่รวมฐาน เก็บ 10 อันดับสูงสุดของแต่ละเบราว์เซอร์ใน localStorage พร้อมธีม ภาษา และการตั้งค่าเสียง ไม่มีการส่งคะแนนขึ้นเซิร์ฟเวอร์
+บล็อกแกว่งเป็นลูกตุ้ม สายสลิงยืดแล้วเด้งกลับในจังหวะรับน้ำหนัก ตอนปล่อยบล็อกจะมีแรงส่งไปในทิศที่กำลังแกว่ง ตึกจะโยกมากขึ้นเมื่อวางเยื้องกันหลายชั้น วางให้ตรงต่อเนื่องเพื่อคืนสมดุล ระหว่างเล่นฉากเมืองจะเลื่อนผ่านชั้นเมฆจนเห็นโลกและดาวเคราะห์
+
+## อันดับคะแนน
+
+นับชั้นที่วางสำเร็จโดยไม่รวมฐาน แท็บเครื่องนี้เก็บ 10 รอบที่ดีที่สุดในเบราว์เซอร์ หลังจบรอบที่ได้อย่างน้อย 1 ชั้น ให้ใส่ชื่อเล่นและกดส่งคะแนนเพื่อเข้าอันดับออนไลน์ ระบบแสดง 10 ชื่อที่สูงที่สุด ถ้าคะแนนเท่ากันผู้ที่ทำได้ก่อนจะมาก่อน
+
+ชื่อเล่น ธีม และสถิติสูงสุดที่ส่งจะแสดงต่อสาธารณะ ชื่อผูกกับเบราว์เซอร์ที่ส่งครั้งแรก หากล้างข้อมูลหรือเปลี่ยนเครื่องจะใช้ชื่อเดิมไม่ได้ ลบชื่อและสถิติออนไลน์ของตัวเองได้จากหน้าอันดับก่อนย้ายเครื่อง
 
 ## Run locally
 
-Open `dist/index.html` directly, or run `python3 -m http.server 8080 --directory dist` and visit [localhost](http://localhost:8080). The static site has no build step and no remote dependencies. Serve the contents of `dist/` on any static web host. Browser storage works most reliably over HTTP or HTTPS.
+Use Node.js 24 or newer. No additional packages are required.
 
-Run `node --test` with Node.js 20+ for gameplay and translation checks.
+- Run `node scripts/preview.mjs` and open [the local game](http://127.0.0.1:8492/). Local scores use a separate `preview.sqlite` file.
+- Run `node --test` to check physics, localization, input replay and ranking behavior.
+- Open `dist/index.html` for offline play with local scores only.
+- For a Cloudflare deployment, run `node scripts/build.mjs` to bundle the Worker and client in `dist/server/index.js`, bind D1 as `DB`, and apply the SQL files in `drizzle/` in order. The hosted game uses the same origin for the UI and `/api/scores`.
+
+The server replays the run from its seed and input timings before accepting a score. This is a casual scoreboard, not an identity service or a guarantee against automated play. The replay is discarded after checking. Verification accepts up to 3 hours of active play and 24,000 inputs per submission. Local play is unlimited.
 
 ## Files
 
 - `dist/mechanics.js` controls the pendulum, timing bonus, weather and collapse rules.
+- `dist/sky.js` draws the climb from city to orbit.
+- `dist/ranking.js` and `worker/scores.mjs` handle the shared leaderboard.
 - `dist/game.js` handles input, animation, sound, menus and browser storage.
 - `dist/art.js` draws the crane and caches the illustrated floors.
 - `dist/locales.js` contains Thai, English, Simplified Chinese, Korean, Japanese, Spanish, Vietnamese and Indonesian strings.
-- [ART.md](ART.md) records the prompts for the five original city backgrounds generated with OpenAI Imagegen.
+- [ART.md](ART.md) records the prompts for the five cities and two sky backgrounds generated with OpenAI Imagegen.
 - The [MIT license](LICENSE) covers the code. Lilita One and Mitr are bundled under the SIL Open Font License in `dist/assets/`.

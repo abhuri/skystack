@@ -83,4 +83,24 @@ h1{position:absolute;width:min(59vw,39vh);left:4vw;top:max(14vh,calc(58px + env(
 @media(min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){#theme{bottom:4vh;right:auto;left:5vw}}
 @media(max-height:540px) and (orientation:landscape){#theme{left:auto;right:2vw}}
 @media(max-width:365px){#sheet{padding-inline:14px}#sheet .choices button{font-size:.88rem}}
-#sky{transform-origin:50% 0;transition:transform .48s ease-out}
+#scene{background:radial-gradient(ellipse at 14% 90%,#433076,transparent 55%),radial-gradient(ellipse at 85% 20%,#123769,transparent 45%),#090d2b}
+.atmosphere{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.atmosphere,#sky{will-change:transform,opacity}
+#submitRun{display:grid;gap:10px;padding:14px;border-radius:19px;background:#deefff;border:2px solid #b5d5f4}
+#submitRun input,.removeZone select{user-select:text;-webkit-user-select:text;border:2px solid #486589;border-radius:12px;background:#fff;min-width:0;width:100%;font:inherit;color:var(--ink);text-align:center;padding:.45em}
+#submitRun .note{line-height:1.4}
+#submitRun [role=status]{color:#983315}
+#submitRun [role=status]:empty{display:none}
+#submitRun button{margin-bottom:5px}
+#sheet button:disabled{opacity:.65;cursor:wait}
+#rankTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet #rankTabs button{font-size:1rem;padding-inline:.2em}
+#rankTabs [aria-pressed=true]{background:#ffdb4e;box-shadow:0 4px var(--ink),inset 0 -4px #ffa41b}
+#rankActions{display:grid;gap:12px;font:500 1rem system-ui,sans-serif}
+#sheet #rankActions button{font:inherit;min-height:42px}
+#sheet .removeZone button{border:0;box-shadow:none;color:#903835;background:transparent;padding:0 .45em}
+.resultLine,.player{overflow-wrap:anywhere}
+.player{min-width:0;text-align:left}
+.record b,.record span:first-child{white-space:nowrap}
+.record.mine{outline:2px solid #00818e;outline-offset:-2px}
+@media(max-width:430px){.record{font-size:.92rem;padding:.5em;gap:.48em}#sheet{padding-inline:15px}}

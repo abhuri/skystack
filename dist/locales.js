@@ -14,3 +14,19 @@ for(const [lang,row] of Object.entries(strings)){
  if(values.length!==keys.length)throw Error(lang);
  strings[lang]=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
 }
+const onlineKeys='online device submit nickname publicNote invalid taken badRun offline saved retained reload remove confirm none'.split(' ');
+const onlineText={
+ th:'ออนไลน์|เครื่องนี้|ส่งคะแนน|ชื่อเล่น|ชื่อและสถิติสูงสุดจะแสดงสาธารณะ ใช้ชื่อเดิมได้ในเบราว์เซอร์นี้|ใช้ตัวอักษรหรือตัวเลข 1–16 ตัว เว้นวรรคได้|มีคนใช้ชื่อนี้แล้ว ลองชื่ออื่นนะ|ยืนยันรอบนี้ไม่ได้ ลองเล่นรอบใหม่|เชื่อมต่อไม่ได้ ลองอีกครั้ง|บันทึกแล้ว|สถิติเดิมสูงกว่าหรือเท่ากัน|โหลดใหม่|ลบสถิติออนไลน์|ยืนยันการลบ|เป็นคนแรกที่ส่งคะแนนได้เลย!',
+ en:'Online|This device|Submit score|Nickname|Your name and best score will be public. Reuse your name in this browser.|Use 1–16 letters, numbers or spaces.|Name taken. Try another.|Could not verify this run. Play again.|Could not connect. Try again.|Saved|Best score kept|Refresh|Remove online score|Confirm removal|Be the first to post a score!',
+ zh:'在线|本机|提交分数|昵称|昵称和最高分将公开显示。可在此浏览器中重复使用昵称。|请输入 1–16 个字母、数字或空格。|昵称已被使用，请换一个。|无法验证本局，请再玩一次。|连接失败，请重试。|已保存|保留最高分|刷新|删除在线成绩|确认删除|快来第一个提交成绩吧！',
+ ja:'オンライン|この端末|スコアを送信|ニックネーム|名前と最高記録は公開されます。このブラウザで同じ名前を使えます。|文字・数字・空白で16文字以内|その名前は使用済みです。|確認できません。もう一度プレイしてください。|接続できません。再試行してください。|保存しました|最高記録を保持|更新|オンライン記録を削除|削除する|最初のスコアを登録しよう！',
+ ko:'온라인|내 기기|점수 등록|닉네임|이름과 최고 기록이 공개됩니다. 이 브라우저에서 이름을 다시 쓸 수 있어요.|문자, 숫자, 공백 1~16자|이미 사용 중인 이름입니다.|기록을 확인하지 못했어요. 다시 플레이하세요.|연결 실패. 다시 시도하세요.|등록 완료|최고 기록 유지|새로고침|온라인 기록 삭제|삭제 확인|첫 기록을 등록하세요!',
+ es:'En línea|Este equipo|Enviar puntos|Apodo|Tu nombre y récord serán públicos. Usa el mismo navegador para repetir nombre.|Usa entre 1 y 16 letras, números o espacios.|Nombre ocupado. Prueba otro.|Partida no válida. Juega otra vez.|Sin conexión. Reintenta.|Guardado|Récord conservado|Actualizar|Borrar mi récord en línea|Confirmar borrado|¡Publica el primer resultado!',
+ vi:'Trực tuyến|Thiết bị này|Gửi điểm|Biệt danh|Tên và kỷ lục sẽ công khai. Dùng lại tên trên trình duyệt này.|Dùng 1–16 chữ cái, số hoặc khoảng trắng.|Tên đã có người dùng.|Không thể xác minh. Hãy chơi lại.|Mất kết nối. Hãy thử lại.|Đã lưu|Giữ kỷ lục cũ|Tải lại|Xóa điểm trực tuyến|Xác nhận xóa|Hãy là người đầu tiên gửi điểm!',
+ id:'Online|Perangkat ini|Kirim skor|Nama panggilan|Nama dan rekor akan terlihat publik. Gunakan nama yang sama di peramban ini.|Gunakan 1–16 huruf, angka, atau spasi.|Nama sudah dipakai. Coba nama lain.|Gagal memverifikasi. Main lagi.|Tidak terhubung. Coba lagi.|Tersimpan|Rekor dipertahankan|Muat ulang|Hapus skor online|Konfirmasi hapus|Jadilah yang pertama mengirim skor!'
+};
+for(const [lang,row] of Object.entries(onlineText)){
+ const values=row.split('|');
+ if(values.length!==onlineKeys.length)throw Error(lang);
+ onlineKeys.forEach((key,i)=>strings[lang][key]=values[i]);
+}
