@@ -14,6 +14,10 @@
 
 บล็อกแกว่งเป็นลูกตุ้ม สายสลิงยืดแล้วเด้งกลับในจังหวะรับน้ำหนัก ตอนปล่อยบล็อกจะมีแรงส่งไปในทิศที่กำลังแกว่ง ตึกจะโยกมากขึ้นเมื่อวางเยื้องกันหลายชั้น วางให้ตรงต่อเนื่องเพื่อคืนสมดุล ระหว่างเล่นฉากเมืองจะเลื่อนผ่านชั้นเมฆจนเห็นโลกและดาวเคราะห์
 
+## เพลงและเอฟเฟกต์
+
+เพลงต้นฉบับ **Cloud Hop** ยาว 64 วินาที วนซ้ำที่ 120 BPM เริ่มเมื่อกดเล่นหรือแตะเมนูครั้งแรก ปุ่มโน้ตควบคุมเพลง ปุ่มลำโพงควบคุมเอฟเฟกต์ เปลี่ยนได้ที่หน้าหลักหรือเมนูพักเกม เบราว์เซอร์จะจำค่าทั้งสองแยกกัน เพลงเบาลงเมื่อพักและหยุดเมื่อซ่อนแท็บ
+
 ## อันดับคะแนน
 
 นับชั้นที่วางสำเร็จโดยไม่รวมฐาน แท็บเครื่องนี้เก็บ 10 รอบที่ดีที่สุดในเบราว์เซอร์ หลังจบรอบที่ได้อย่างน้อย 1 ชั้น ให้ใส่ชื่อเล่นและกดส่งคะแนนเพื่อเข้าอันดับออนไลน์ ระบบแสดง 10 ชื่อที่สูงที่สุด ถ้าคะแนนเท่ากันผู้ที่ทำได้ก่อนจะมาก่อน
@@ -34,6 +38,7 @@ The server replays the run from its seed and input timings before accepting a sc
 ## Files
 
 - `dist/mechanics.js` controls the pendulum, timing bonus, weather and collapse rules.
+- `dist/chiptune.js` synthesizes the score and `dist/audio.js` controls two independent Web Audio channels.
 - `dist/sky.js` draws the climb from city to orbit.
 - `dist/ranking.js` and `worker/scores.mjs` handle the shared leaderboard.
 - `dist/game.js` handles input, animation, sound, menus and browser storage.

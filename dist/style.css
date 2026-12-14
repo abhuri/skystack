@@ -104,3 +104,11 @@ h1{position:absolute;width:min(59vw,39vh);left:4vw;top:max(14vh,calc(58px + env(
 .record b,.record span:first-child{white-space:nowrap}
 .record.mine{outline:2px solid #00818e;outline-offset:-2px}
 @media(max-width:430px){.record{font-size:.92rem;padding:.5em;gap:.48em}#sheet{padding-inline:15px}}
+[data-channel] i{position:relative}
+[data-channel=music][aria-pressed=false] i::after{content:"";position:absolute;width:123%;height:.14em;background:var(--ink);border-radius:10px;transform:rotate(45deg);box-shadow:0 0 0 .095em #fff}
+.channels{display:grid;gap:12px}
+#sheet .channels button{display:grid;grid-template-columns:1.4em 1fr 2.3em;gap:.6em;text-align:left;font-size:1rem;padding-inline:1em}
+.switch{width:2.3em;height:1.26em;background:#a7b5ca;border:2px solid var(--ink);border-radius:1em;display:flex;align-items:center;padding:0 .095em}
+.switch::before{content:"";width:.78em;height:.78em;background:white;box-shadow:0 1px 2px #12234c88;border-radius:50%}
+[aria-pressed=true] .switch{background:#00bb9d;justify-content:flex-end}
+@media(max-width:355px){#menu .tools{gap:7px;--circle:41px;font-size:16px}}

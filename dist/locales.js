@@ -30,3 +30,7 @@ for(const [lang,row] of Object.entries(onlineText)){
  if(values.length!==onlineKeys.length)throw Error(lang);
  onlineKeys.forEach((key,i)=>strings[lang][key]=values[i]);
 }
+for(const [locale,[music,effects]] of Object.entries({
+ th:['เพลง','เอฟเฟกต์'],en:['Music','Sound effects'],zh:['音乐','音效'],ja:['音楽','効果音'],
+ ko:['음악','효과음'],es:['Música','Efectos'],vi:['Nhạc','Hiệu ứng âm thanh'],id:['Musik','Efek suara']
+}))Object.assign(strings[locale],{music,effects});

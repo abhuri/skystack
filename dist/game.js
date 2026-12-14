@@ -6,6 +6,7 @@ const paths={
  cup:'<g fill="#ffc327" stroke-width="1.9"><path d="M7 6H2Q2 14 9 14M17 6H22Q22 14 15 14"/><path d="M6 3H18Q18 16 12 16T6 3M12 16V20M7 21H17"/><path stroke="#fffaad" d="M9 6V9"/></g>',
  help:'<path stroke-width="3.3" d="M7 8a5 5 0 1 1 8 4q-3 1-3 3M12 20v.2"/>',
  globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/>',
+ music:'<path d="M8 17V6l12-3v11M8 10l12-3" stroke-width="2.6"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3.2" ry="2.5"/><ellipse cx="17" cy="15" rx="3.2" ry="2.5"/></g>',
  sound:'<path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/>',
  mute:'<path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path d="m16 9 6 6m0-6-6 6"/>',
  left:'<path stroke-width="4" d="m15 5-7 7 7 7"/>',right:'<path stroke-width="4" d="m9 5 7 7-7 7"/>',
@@ -23,31 +24,44 @@ function flag(k){
 }
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('sky2.'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('sky2.'+k,JSON.stringify(v))}catch{}};
-let lang=read('lang','th'),theme=read('theme','jp'),sound=read('sound',true),records=read('rank',[]);
+let lang=read('lang','th'),theme=read('theme','jp'),records=read('rank',[]);
 if(!strings[lang])lang='th';if(!themes.includes(theme))theme='jp';
-let t,game=null,panel='',audioCtx,high=false;
+let t,game=null,panel='',high=false;
 const modal=$('modal'),canvas=$('city'),c=canvas.getContext('2d');
 const unit=n=>n===1?({en:"Floor",es:"Piso"}[lang]||t.floors):t.floors;
 const best=()=>records[0]?.score||0;
-function beep(freq=590,len=.12,type='sine',delay=0,end=freq){
- if(!sound)return;
- try{
- audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==='suspended')audioCtx.resume();
- const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=audioCtx.currentTime+delay;
- o.type=type;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,at+len);
- g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);
- o.connect(g).connect(audioCtx.destination);o.start(at);o.stop(at+len)
- }catch{}
+// Respect the previous global mute setting on the first visit after upgrading.
+const oldSound=read('sound',true);
+const mixer=new GameAudio(read('music',oldSound),read('effects',oldSound));
+const beep=(...args)=>mixer.beep(...args);
+function paintChannels(){
+ document.querySelectorAll('[data-channel]').forEach(button=>{
+  const key=button.dataset.channel,on=mixer[key];
+  const glyph=key==='music'?'music':on?'sound':'mute';
+  button.title=button.ariaLabel=t[key];
+  button.setAttribute('aria-pressed',String(on));
+  button.innerHTML='<i>'+icon(glyph)+'</i>'+(button.dataset.do?'<span>'+t[key]+'</span><span class="switch" aria-hidden="true"></span>':'');
+ });
 }
+function changeChannel(key){
+ const value=mixer.switchChannel(key);
+ save(key,value);paintChannels();
+ if(key==='effects'&&value)beep();
+}
+for(const el of document.querySelectorAll('#menu [data-channel]')){
+ el.onclick=()=>changeChannel(el.dataset.channel);
+}
+// First intentional interaction unlocks playback on mobile browsers.
+$('menu').addEventListener('click',e=>{
+ if(!e.target.closest('[data-channel]'))mixer.start();
+},true);
 function refresh(){
  t=strings[lang];document.documentElement.lang=lang;
  document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
  document.querySelectorAll('[data-label]').forEach(e=>e.title=e.ariaLabel=t[e.dataset.label]);
  $('locale').textContent=lang.toUpperCase();
- $('audio').innerHTML='<i>'+icon(sound?'sound':'mute')+'</i>';$('audio').title=$('audio').ariaLabel=t.audio;
- $('audio').setAttribute('aria-pressed',String(sound));
+ paintChannels();
  $('flag').innerHTML=flag(theme);$('country').textContent=t[theme];
  $('sky').src='assets/'+theme+'.webp';
 }
@@ -56,7 +70,7 @@ function home(){
  closePanel();game=null;Sky.altitude(0,theme);$('hud').hidden=true;$('menu').hidden=false;refresh();
 }
 function play(){
- closePanel();game=new Stack(crypto.getRandomValues(new Uint32Array(1))[0]);game.moves=[];accumulator=0;$('menu').hidden=true;$('hud').hidden=false;
+ mixer.start();closePanel();game=new Stack(crypto.getRandomValues(new Uint32Array(1))[0]);game.moves=[];accumulator=0;$('menu').hidden=true;$('hud').hidden=false;
  $('hint').textContent=t.hint;beep(450);beep(675,.22,'sine',.09);hud();
 }
 function hud(){
@@ -69,10 +83,10 @@ function hud(){
  $('energy').style.width=game.energy+'%';
 }
 function closePanel(){
- panel='';modal.close();document.activeElement?.blur();
+ panel='';mixer.pause(false);modal.close();document.activeElement?.blur();
 }
 function openPanel(which){
- panel=which;
+ panel=which;mixer.pause(which==='pause');
  let title=t[which],content='',close=true;
  const button=(fn,label,cls='')=>'<button class="'+cls+'" data-do="'+fn+'">'+label+'</button>';
  if(which==='lang'||which==='theme'){
@@ -87,10 +101,11 @@ function openPanel(which){
   if(which==='over'&&high)title=t.record;
   content='<div class="stat">'+game.score+'</div><div>'+unit(game.score)+' · '+t.best+' '+Math.max(best(),game.score)+'</div>';
   if(which==='over'&&game.score)content+=Ranking.form();
-  content+=which==='pause'?button('resume',t.resume,'gold')+button('audio','<i>'+icon(sound?'sound':'mute')+'</i>'+t.audio):button('play',t.retry,'gold');
+  content+=which==='pause'?button('resume',t.resume,'gold')+'<div class="channels"><button data-channel="music" data-do="channel"></button><button data-channel="effects" data-do="channel"></button></div>':button('play',t.retry,'gold');
   content+=button('home',t.home);
  }
  $('sheet').innerHTML='<h2>'+title+'</h2>'+content+(close?button('close','<i>'+icon('close')+'</i>','close'):'');
+ if(which==='pause')paintChannels();
  if(which==='over')Ranking.attachForm();
  if(which==='board')Ranking.show();
  if(close)document.querySelector('.close').ariaLabel=t.close;
@@ -112,13 +127,11 @@ $('sheet').onclick=e=>{
  if(cmd==='close'||cmd==='resume')closePanel();
  else if(panel==='lang'){lang=cmd;save('lang',lang);refresh();closePanel()}
  else if(panel==='theme'){choose(cmd);closePanel()}
- else if(cmd==='audio'){toggleSound();openPanel('pause')}
+ else if(cmd==='channel')changeChannel(b.dataset.channel);
  else if(cmd==='play')play();else if(cmd==='home')home();
 };
 modal.oncancel=e=>{e.preventDefault();if(panel==='board'&&game?.phase==='end')openPanel('over');else if(panel!=='over')closePanel()};
 modal.onclick=e=>{if(e.target===modal&&panel!=='over'){if(game?.phase==='end')openPanel('over');else closePanel()}};
-function toggleSound(){sound=!sound;save('sound',sound);refresh();beep()}
-$('audio').onclick=toggleSound;
 $('play').onclick=play;
 for(let k of ['lang','guide','board','pause','pick'])$(k).onclick=()=>{beep();openPanel(k==='pick'?'theme':k)};
 $('prev').onclick=()=>choose(themes[(themes.indexOf(theme)+4)%5]);
@@ -140,9 +153,9 @@ window.addEventListener('keydown',e=>{
   if(!game&&e.target.closest('button'))return;
   e.preventDefault();game?drop():play()
  }else if(e.key==='Shift')slow();
- else if(e.key==='Escape'&&game)openPanel('pause');
+ else if(e.key==='Escape'&&game){e.preventDefault();openPanel('pause')}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!panel&&['aim','drop'].includes(game.phase))openPanel('pause')});
+document.addEventListener('visibilitychange',()=>{mixer.visibility(document.hidden);if(document.hidden&&game&&!panel&&['aim','drop'].includes(game.phase))openPanel('pause')});
 function event(type){
  if(type==='land'){
   beep(150,.2,'triangle',0,68);
